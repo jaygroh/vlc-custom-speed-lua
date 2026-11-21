@@ -18,6 +18,8 @@
    Enable via: Extension > Custom Speed Calculator > Interface Setup
 --]]
 
+if not loadstring then loadstring = load end
+
 --------------------------------------------------------------------------------
 -- Configuration
 --------------------------------------------------------------------------------
