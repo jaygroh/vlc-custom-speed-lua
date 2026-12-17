@@ -43,7 +43,7 @@ local OSD_CHANNELS = {
 -- VLC version time correction (VLC 3+ uses microseconds)
 local VLC_version = vlc.misc.version()
 local TIME_DIVISOR = 1
-if tonumber(string.sub(VLC_version, 1, 1)) >= 3 then
+if (tonumber(string.sub(VLC_version, 1, 1)) or 3) >= 3 then
     TIME_DIVISOR = 1000000
 end
 
@@ -137,6 +137,7 @@ function get_playback_info()
     local elapsed = elapsed_us / TIME_DIVISOR
     local remaining = duration - elapsed
     local rate = vlc.var.get(input, "rate") or 1.0
+    if rate <= 0 then rate = 1.0 end -- rate 0 would make remaining/rate infinite
 
     if remaining <= 0 then return nil end
 
@@ -231,16 +232,15 @@ function main_loop()
     log("Time divisor: " .. TIME_DIVISOR)
 
     local current_uri = nil
-    local loop_count = 0
+    local error_count = 0
 
-    while true do
+    -- One loop iteration; returns "exit" when VLC is closing.
+    local function step()
         -- Check if VLC is closing
         if vlc.volume.get() == -256 then
             log("VLC closing, exiting interface")
-            break
+            return "exit"
         end
-
-        loop_count = loop_count + 1
 
         local status = vlc.playlist.status()
 
@@ -281,6 +281,23 @@ function main_loop()
             end
         else
             sleep(1)
+        end
+
+        return "continue"
+    end
+
+    -- pcall each iteration: one bad frame logs and recovers instead of
+    -- silently killing the OSD until VLC restarts
+    while true do
+        local ok, result = pcall(step)
+        if not ok then
+            error_count = error_count + 1
+            if error_count <= 5 or error_count % 100 == 0 then
+                log("Loop error #" .. error_count .. " (recovering): " .. tostring(result))
+            end
+            pcall(sleep, 1)
+        elseif result == "exit" then
+            break
         end
     end
 end

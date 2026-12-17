@@ -1,6 +1,6 @@
 # VLC Speed Scheduler
 
-**Current Version: 2026.12.16.01**
+**Current Version: 2026.12.16.02**
 
 A VLC media player Lua extension that calculates playback speed to finish a video in a specified time, with optional on-screen display of speed-adjusted remaining time.
 

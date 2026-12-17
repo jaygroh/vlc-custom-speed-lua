@@ -23,7 +23,7 @@ if not loadstring then loadstring = load end
 function descriptor()
     return {
         title = "Speed Scheduler",
-        version = "2026.12.16.01",
+        version = "2026.12.16.02",
         author = "Jay Groh",
         url = "https://github.com/jaygroh/vlc-custom-speed-lua",
         shortdesc = "Speed Scheduler",
@@ -638,7 +638,7 @@ end
 function show_about_dialog()
     close_dialog()
 
-    local version = "2026.12.16.01"
+    local version = "2026.12.16.02"
 
     dlg = vlc.dialog("About Speed Scheduler")
 
