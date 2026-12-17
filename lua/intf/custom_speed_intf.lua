@@ -161,11 +161,6 @@ function get_element_text(element_id, info, use_24h)
 
         return time_str
 
-    elseif element_id == "speed" then
-        -- Speed is now combined with remaining time in VLC 4.0 format
-        -- Return nil so it's not shown separately
-        return nil
-
     elseif element_id == "finish" then
         local now = os.date("*t")
         local now_seconds = now.hour * 3600 + now.min * 60 + now.sec
@@ -194,7 +189,7 @@ function update_osd()
     if not slots then
         slots = {
             top = { element = "remaining", show = true, position = "top-right" },
-            middle = { element = "speed", show = false, position = "top-right" },
+            middle = { element = "finish", show = false, position = "top-right" },
             bottom = { element = "finish", show = false, position = "top-right" }
         }
     end

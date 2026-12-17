@@ -1,6 +1,6 @@
 # VLC Speed Scheduler
 
-**Current Version: 2026.11.21.01**
+**Current Version: 2026.12.16.01**
 
 A VLC media player Lua extension that calculates playback speed to finish a video in a specified time, with optional on-screen display of speed-adjusted remaining time.
 
@@ -79,7 +79,7 @@ lua/intf/custom_speed_intf.lua → %APPDATA%\vlc\lua\intf\
 2. **Master Switch**: Check "Enable OSD" to display overlays
 3. **Clock Format**: Toggle between 12-hour and 24-hour time
 4. **Stack Order**: For each position (Top/Middle/Bottom):
-   - Select which element to display (Remaining Time, Speed, Finish Time)
+   - Select which element to display (Remaining Time, Finish Time)
    - Check to enable/disable that element
    - Choose screen position (all 3 can use same position to stack vertically)
 5. Click **Save & Close**

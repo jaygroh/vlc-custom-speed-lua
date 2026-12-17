@@ -23,7 +23,7 @@ if not loadstring then loadstring = load end
 function descriptor()
     return {
         title = "Speed Scheduler",
-        version = "2026.11.21.01",
+        version = "2026.12.16.01",
         author = "Jay Groh",
         url = "https://github.com/jaygroh/vlc-custom-speed-lua",
         shortdesc = "Speed Scheduler",
@@ -355,7 +355,6 @@ end
 -- Element options for dropdowns
 local element_options = {
     { id = "remaining", label = "Remaining Time" },
-    { id = "speed", label = "Current Speed" },
     { id = "finish", label = "Finish Time" }
 }
 
@@ -367,9 +366,19 @@ function show_osd_dialog()
     if not cfg.osd_slots then
         cfg.osd_slots = {
             top = { element = "remaining", show = true, position = "top-right" },
-            middle = { element = "speed", show = true, position = "top-right" },
+            middle = { element = "finish", show = false, position = "top-right" },
             bottom = { element = "finish", show = false, position = "top-right" }
         }
+    end
+
+    -- Migrate legacy "speed" element (removed; speed now shows inline with
+    -- remaining time). Map it to a hidden "finish" slot so nothing changes
+    -- visually until the user reconfigures.
+    for _, slot in pairs(cfg.osd_slots) do
+        if slot.element == "speed" then
+            slot.element = "finish"
+            slot.show = false
+        end
     end
 
     dlg = vlc.dialog("OSD Display")
@@ -419,7 +428,7 @@ function show_osd_dialog()
     populate_position_dropdown(widgets.slot_bot_pos, cfg.osd_slots.bottom.position)
 
     -- Row 9: Note about speed
-    dlg:add_label("Note: Speed only shows when not at 1x", 1, 9, 6, 1)
+    dlg:add_label("Note: Speed appears next to remaining time when not at 1x", 1, 9, 6, 1)
 
     -- Row 10: Note about script
     dlg:add_label("* Enable script in Script Setup for OSD", 1, 10, 6, 1)
@@ -438,13 +447,20 @@ end
 function populate_element_dropdown(dropdown, saved_element)
     local current = saved_element or "remaining"
 
-    -- Find current element's label
+    -- Find current element's label (validate against options; legacy configs
+    -- may reference removed elements like "speed")
+    local found = false
     local current_label = "Remaining Time"
     for _, opt in ipairs(element_options) do
         if opt.id == current then
+            found = true
             current_label = opt.label
             break
         end
+    end
+    if not found then
+        current = "remaining"
+        current_label = "Remaining Time"
     end
 
     -- Add current element first (so it's selected by default)
@@ -622,7 +638,7 @@ end
 function show_about_dialog()
     close_dialog()
 
-    local version = "2026.11.21.01"
+    local version = "2026.12.16.01"
 
     dlg = vlc.dialog("About Speed Scheduler")
 
